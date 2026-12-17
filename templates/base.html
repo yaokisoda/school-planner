@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Электронный журнал школы{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      margin: 0;
+      background: #f4f6fa;
+      color: #1f2937;
+    }
+    header {
+      background: #1e3a5f;
+      color: #fff;
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+    header a { color: #cfd8e6; text-decoration: none; }
+    nav { margin-top: 6px; }
+    nav a { color: #cfe; text-decoration:none; margin-right: 12px; font-size:14px; }
+    main { padding: 22px 28px; max-width: 1100px; margin: 0 auto; }
+    .flash { padding: 10px 14px; border-radius: 6px; margin: 10px 0; }
+    .success { background:#e6f6e8; color:#1d6b2c; border:1px solid #b6e3bd; }
+    .danger  { background:#fdeaea; color:#9b2c2c; border:1px solid #f3c0c0; }
+    table { width: 100%; border-collapse: collapse; background:#fff;
+            border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px #ccd3e0; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid #e4e8f0; text-align: left; }
+    th { background:#eef1f7; font-size: 13px; }
+    td { font-size: 14px; }
+    tr:hover td { background:#f8fafd; }
+    .actions a, .actions button { font-size: 13px; }
+    .btn {
+      display:inline-block; padding: 6px 12px; border-radius: 6px;
+      text-decoration:none; font-size:14px; border:none; cursor:pointer;
+    }
+    .btn-primary { background:#1e5a8f; color:#fff; }
+    .btn-primary:hover { background:#17466e; }
+    .btn-danger  { background:#c0392b; color:#fff; }
+    .btn-danger:hover { background:#a93226; }
+    .btn-light { background:#eef1f7; color:#1f2937; }
+    .btn-light:hover { background:#dfe5ef; }
+    .toolbar { margin-bottom: 14px; display:flex; justify-content:space-between; align-items:center; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(230px,1fr)); gap:14px; }
+    .card {
+      background:#fff; border-radius:10px; padding:18px; box-shadow:0 1px 4px #ccd3e0;
+      text-decoration:none; color:inherit; display:block;
+    }
+    .card h3 { margin:0 0 4px; font-size:17px; }
+    .card p { margin:0; color:#5b6b7c; font-size:13px; }
+    .card:hover { box-shadow:0 3px 10px #b9c3d3; }
+    label { display:block; font-size:13px; margin:10px 0 4px; color:#374151; }
+    input, select {
+      width:100%; padding:8px 10px; border:1px solid #c8d0dd; border-radius:6px;
+      font-size:14px; background:#fff;
+    }
+    input:focus, select:focus { outline:2px solid #1e5a8f; border-color:transparent; }
+    .form-body { background:#fff; padding:20px 22px; border-radius:8px;
+                 box-shadow:0 1px 3px #ccd3e0; max-width:640px; }
+    .form-row { display:flex; gap:14px; }
+    .form-row > div { flex:1; }
+    .muted { color:#5b6b7c; font-size:12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Электронный журнал школы</h1>
+    <nav>
+      <a href="{{ url_for('index') }}">Главная</a>
+      {% for t, m in tables.items() %}
+      <a href="{{ url_for('list_rows', table=t) }}">{{ m['title'] }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="flash {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

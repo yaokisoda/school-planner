@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Изменение' if row else 'Добавление' }} — {{ meta['title'] }}{% endblock %}
+{% block content %}
+<h2>{{ 'Изменение' if row else 'Добавление' }}: {{ meta['title'] }}</h2>
+<div class="form-body">
+  <form method="post">
+    {% for col, label, typ, ref in meta['columns'] %}
+      {% set gen = (typ == 'id' and meta['pk'] == ['id']) %}
+      {% if gen %}
+        <label>{{ label }}</label>
+        <input value="{{ row[col] if row else '' }}" disabled>
+      {% elif typ.startswith('fk_') %}
+        <label>{{ label }}</label>
+        <select name="{{ col }}" required>
+          <option value="">— выберите —</option>
+          {% for cell in fk_choices(table, col) %}
+            <option value="{{ cell[0] }}"
+              {% if row and row[col] == cell[0] %}selected{% endif %}>
+              {{ cell[1] }}
+            </option>
+          {% endfor %}
+        </select>
+      {% elif typ == 'select' %}
+        <label>{{ label }}</label>
+        <select name="{{ col }}" required>
+          {% for opt in ref %}
+            <option value="{{ opt }}"
+              {% if row and row[col] == opt %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      {% elif typ == 'datetime' %}
+        <label>{{ label }}</label>
+        <input type="datetime-local" name="{{ col }}"
+               value="{{ (row[col]|string|replace(' ', 'T'))[:16] if row and row[col] else '' }}" required>
+      {% else %}
+        <label>{{ label }}</label>
+        <input type="{{ 'date' if typ == 'date' else 'text' }}" name="{{ col }}"
+               value="{{ row[col] if row and row[col] is not none else '' }}" required>
+      {% endif %}
+    {% endfor %}
+    <div style="margin-top:18px; display:flex; gap:10px;">
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+      <a class="btn btn-light" href="{{ url_for('list_rows', table=table) }}">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

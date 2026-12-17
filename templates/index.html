@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Таблицы базы planner</h2>
+<p class="muted">В интерфейсе участвуют все девять таблиц школьного журнала. По каждой доступны просмотр
+списка, добавление, изменение и удаление записей.</p>
+<div class="grid">
+  {% for t, m in tables.items() %}
+  <a class="card" href="{{ url_for('list_rows', table=t) }}">
+    <h3>{{ m['title'] }}</h3>
+    <p>таблица {{ t }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}
