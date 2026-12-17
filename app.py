@@ -12,20 +12,6 @@ DATABASE_URL = os.environ.get(
     'postgres://postgres:1234@localhost:5432/planner'
 )
 
-# ----------------------------------------------------------------------
-# Описание таблиц. Для каждой: заголовок, ключевые поля (PK) и список
-# колонок (имя, подпись, тип, отображение). Тип может быть:
-#   'id'     — авто-генерируемый номер (id-таблицы)
-#   'int'    — целое число
-#   'text'   — короткий текст
-#   'date'   — день без времени
-#   'datetime' — день и время
-#   'select' — фиксированный набор значений
-#   'fk_T'   — внешний ключ на таблицу T; показывает T.<отображение>
-# Отображение задаёт, какой столбец связанной таблицы показывать
-# вместо номера внешнего ключа.
-# ----------------------------------------------------------------------
-
 TABLES = {
     'classes': {
         'title': 'Классы',
@@ -137,11 +123,6 @@ def close_db(exc):
     if db is not None:
         db.close()
 
-
-# ----------------------------------------------------------------------
-# Помощники описания
-# ----------------------------------------------------------------------
-
 def col_type(table, col):
     for c in TABLES[table]['columns']:
         if c[0] == col:
@@ -168,11 +149,6 @@ def encode_pk(table, row):
 def decode_pk(table, raw):
     parts = raw.split(SEP)
     return {k: parts[i] for i, k in enumerate(TABLES[table]['pk'])}
-
-
-# ----------------------------------------------------------------------
-# Список
-# ----------------------------------------------------------------------
 
 @app.route('/')
 def index():
@@ -222,11 +198,6 @@ def list_rows(table):
                            columns=meta['columns'], rows=rows,
                            encode_pk=encode_pk)
 
-
-# ----------------------------------------------------------------------
-# Создание
-# ----------------------------------------------------------------------
-
 @app.route('/<table>/new', methods=['GET', 'POST'])
 def new_row(table):
     if table not in TABLES:
@@ -265,11 +236,6 @@ def new_row(table):
 
     return render_template('form.html', table=table, meta=meta,
                            pkval=None, row=None)
-
-
-# ----------------------------------------------------------------------
-# Редактирование и удаление
-# ----------------------------------------------------------------------
 
 @app.route('/<table>/<path:pkval>/edit', methods=['GET', 'POST'])
 def edit_row(table, pkval):
@@ -344,11 +310,6 @@ def delete_row(table, pkval):
         flash('База отвергла запись: ' + friendly_error(e), 'danger')
     return redirect(url_for('list_rows', table=table))
 
-
-# ----------------------------------------------------------------------
-# Общие помощники
-# ----------------------------------------------------------------------
-
 def where_clause(table, row_id):
     conds = []
     params = []
@@ -366,7 +327,6 @@ def convert(table, col, v):
     if typ == 'int' or typ.startswith('fk_'):
         return int(v)
     if typ == 'select':
-        # mark/quarter могут храниться как целые в домене smallint
         if col in ('mark', 'quarter'):
             return int(v)
         return v
